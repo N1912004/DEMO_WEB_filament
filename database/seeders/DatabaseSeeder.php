@@ -127,16 +127,44 @@ class DatabaseSeeder extends Seeder
         );
 
         \App\Models\MenuItem::updateOrCreate(
+            ['url' => '/admin/showcase-items'],
+            [
+                'label_vi' => 'Filament Showcase',
+                'label_en' => 'Filament Showcase',
+                'icon' => 'heroicon-o-square-3-stack-3d',
+                'group' => 'Demo Components',
+                'sort' => 3,
+                'is_active' => true,
+                'permission' => null,
+            ]
+        );
+
+        \App\Models\MenuItem::updateOrCreate(
+            ['url' => '/admin/menu-items'],
+            [
+                'label_vi' => 'Cấu hình Menu',
+                'label_en' => 'Menu Configuration',
+                'icon' => 'heroicon-o-bars-3',
+                'group' => 'Demo Components',
+                'sort' => 4,
+                'is_active' => true,
+                'permission' => 'view_any_role',
+            ]
+        );
+
+        \App\Models\MenuItem::updateOrCreate(
             ['url' => 'https://google.com'],
             [
                 'label_vi' => 'Tìm kiếm Google',
                 'label_en' => 'Google Search',
                 'icon' => 'heroicon-o-globe-alt',
                 'group' => 'External Links',
-                'sort' => 2,
+                'sort' => 5,
                 'is_active' => true,
                 'permission' => 'view_any_role',
             ]
         );
+
+        $this->call(ShowcaseSeeder::class);
     }
 }
