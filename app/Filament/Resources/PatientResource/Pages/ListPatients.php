@@ -21,18 +21,21 @@ class ListPatients extends ListRecords
 
     public function getTabs(): array
     {
-        return [
+        $tabs = [
             'all' => Tab::make(__('patient.tab_all'))
                 ->icon('heroicon-o-users')
                 ->badge(fn () => static::getResource()::getModel()::count())
                 ->modifyQueryUsing(fn (Builder $query) => $query->withoutTrashed()),
+        ];
 
-            'trashed' => Tab::make(__('patient.tab_trashed'))
+        if (auth()->user()?->can('restore_any_patient')) {
+            $tabs['trashed'] = Tab::make(__('patient.tab_trashed'))
                 ->icon('heroicon-o-trash')
                 ->badge(fn () => static::getResource()::getModel()::onlyTrashed()->count())
                 ->badgeColor('danger')
-                ->modifyQueryUsing(fn (Builder $query) => $query->onlyTrashed())
-                ->visible(fn () => auth()->user()->can('restore_any_patient')),
-        ];
+                ->modifyQueryUsing(fn (Builder $query) => $query->onlyTrashed());
+        }
+
+        return $tabs;
     }
 }
