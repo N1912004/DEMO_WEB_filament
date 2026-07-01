@@ -15,14 +15,28 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Run Shield Seeder first to create roles/permissions
+        $this->call(ShieldSeeder::class);
+
         // Seed default Admin User
-        User::updateOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@unidental.com'],
             [
                 'name' => 'Uni Dental Admin',
                 'password' => bcrypt('password'),
             ]
         );
+        $admin->assignRole('super_admin');
+
+        // Seed Staff User (Receptionist)
+        $staff = User::updateOrCreate(
+            ['email' => 'staff@unidental.com'],
+            [
+                'name' => 'Uni Dental Staff',
+                'password' => bcrypt('password'),
+            ]
+        );
+        $staff->assignRole('receptionist');
 
         // Seed Mock Patients
         $patients = [
@@ -84,5 +98,45 @@ class DatabaseSeeder extends Seeder
                 $patient
             );
         }
+
+        // Seed dynamic menu items
+        \App\Models\MenuItem::updateOrCreate(
+            ['url' => '/admin/patients'],
+            [
+                'label_vi' => 'Quản lý bệnh nhân',
+                'label_en' => 'Patients Management',
+                'icon' => 'heroicon-o-users',
+                'group' => 'Clinic Management',
+                'sort' => 1,
+                'is_active' => true,
+                'permission' => 'view_any_patient',
+            ]
+        );
+
+        \App\Models\MenuItem::updateOrCreate(
+            ['url' => '/admin'],
+            [
+                'label_vi' => 'Bảng điều khiển',
+                'label_en' => 'Dashboard',
+                'icon' => 'heroicon-o-home',
+                'group' => null,
+                'sort' => 0,
+                'is_active' => true,
+                'permission' => null,
+            ]
+        );
+
+        \App\Models\MenuItem::updateOrCreate(
+            ['url' => 'https://google.com'],
+            [
+                'label_vi' => 'Tìm kiếm Google',
+                'label_en' => 'Google Search',
+                'icon' => 'heroicon-o-globe-alt',
+                'group' => 'External Links',
+                'sort' => 2,
+                'is_active' => true,
+                'permission' => 'view_any_role',
+            ]
+        );
     }
 }

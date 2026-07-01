@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Http\Middleware\SetLocale;
+use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -21,11 +22,33 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 use Filament\View\PanelsRenderHook;
 
+use Filament\Navigation\NavigationItem;
+use Illuminate\Support\Facades\Schema;
+use App\Models\MenuItem;
+
 class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
+        $dynamicNavigationItems = [];
+        if (app()->bound('db') && Schema::hasTable('menu_items')) {
+            try {
+                $menuItems = MenuItem::where('is_active', true)->orderBy('sort')->get();
+                foreach ($menuItems as $item) {
+                    $dynamicNavigationItems[] = NavigationItem::make(fn () => app()->getLocale() === 'vi' ? $item->label_vi : $item->label_en)
+                        ->url($item->url)
+                        ->icon($item->icon)
+                        ->group(fn () => $item->group ? (app()->getLocale() === 'vi' ? ($item->group === 'Clinic Management' ? 'Quản lý phòng khám' : ($item->group === 'External Links' ? 'Liên kết ngoài' : $item->group)) : $item->group) : null)
+                        ->sort($item->sort)
+                        ->visible(fn () => blank($item->permission) || auth()->user()?->can($item->permission));
+                }
+            } catch (\Exception $e) {
+                // Prevent crash if DB is not ready
+            }
+        }
+
         return $panel
+            ->navigationItems($dynamicNavigationItems)
             ->default()
             ->id('admin')
             ->path('admin')
@@ -58,6 +81,9 @@ class AdminPanelProvider extends PanelProvider
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
                 SetLocale::class,
+            ])
+            ->plugins([
+                FilamentShieldPlugin::make(),
             ])
             ->authMiddleware([
                 Authenticate::class,

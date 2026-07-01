@@ -31,7 +31,8 @@ class ListPatients extends ListRecords
                 ->icon('heroicon-o-trash')
                 ->badge(fn () => static::getResource()::getModel()::onlyTrashed()->count())
                 ->badgeColor('danger')
-                ->modifyQueryUsing(fn (Builder $query) => $query->onlyTrashed()),
+                ->modifyQueryUsing(fn (Builder $query) => $query->onlyTrashed())
+                ->visible(fn () => auth()->user()->can('restore_any_patient')),
         ];
     }
 }
